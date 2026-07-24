@@ -97,6 +97,15 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    static uint32_t led_last_tick = 0;
+    uint32_t now = HAL_GetTick();
+	
+    if ((now - led_last_tick) >= 500)
+    {
+      HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+      led_last_tick = now;
+    }
+    /* USER CODE END 3 */
   }
   /* USER CODE END 3 */
 }
