@@ -32,6 +32,9 @@ string(REPLACE "${CMAKE_SOURCE_DIR}/STM32F103xx_FLASH.ld"
 # 'stm32cubemx' INTERFACE library that 'app' depends on.
 add_subdirectory(firmware)
 
+# Third-party components
+add_subdirectory(components/comp-lettershell)
+
 # Application layer (static library)
 add_subdirectory(application)
 
@@ -44,3 +47,26 @@ add_subdirectory(application)
 # NOTE: Must use plain signature — CubeMX-generated cmake/stm32cubemx
 # also uses plain target_link_libraries, and CMake forbids mixing styles.
 target_link_libraries(firmware app)
+
+# ---- Linker extras ------------------------------------------------------
+
+# (1) Alias the auto-generated orphan-section boundary symbols to the
+#     names that lettershell expects (shell.c references _shell_command_start
+#     and _shell_command_end; GNU ld generates __start_shellCommand and
+#     __stop_shellCommand for the orphan "shellCommand" section).
+#     Separate "-T" and the path so CMake passes them as distinct arguments.
+target_link_options(firmware PRIVATE
+    "-T"
+    "${CMAKE_SOURCE_DIR}/application/config/shell_sections.ld"
+)
+
+# (2) Prevent --gc-sections from discarding the built-in command table.
+#     The SHELL_EXPORT_* macros place commands in the "shellCommand" input
+#     section which is discovered at runtime by walking section boundaries
+#     — no code references individual command objects by name, so the
+#     linker would GC them.  --undefined anchors one built-in command;
+#     because all built-in commands live in the same input section
+#     (shell.c.o:shellCommand), anchoring one keeps them all.
+target_link_options(firmware PRIVATE
+    -Wl,--undefined=shellCommandhelp
+)

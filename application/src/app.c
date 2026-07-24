@@ -1,50 +1,49 @@
 /**
  ******************************************************************************
  * @file    app.c
- * @brief   Application layer implementation — PC13 LED blink
+ * @brief   Application layer — FOC motor control with serial console
  ******************************************************************************
  * @attention
  *
- * This is the application entry point. Currently implements a simple
- * PC13 LED blinker as a demonstration of the firmware/app separation.
+ * ## Architecture
  *
- * In production, replace this with your actual application logic
- * (sensor fusion, control loops, communication stacks, etc.).
+ *   main.c (CubeMX)          app.c (business logic)
+ *   ──────────────           ─────────────────────
+ *   main()                   app_init()
+ *     MX_USART1_UART_Init()    └─ shell_port_init()   ← UART RX IT armed here
+ *     app_init()               └─ (future: FOC init)
+ *   while (1)
+ *     (LED blink)             app_run()
+ *     app_run()                 └─ shell_port_task()  ← drains RX ring buffer
+ *
+ * All CubeMX-generated files (main.c, stm32f1xx_it.c, usart.c, …) remain
+ * UNTOUCHED.  The shell UART adapter lives entirely in shell_port.c and
+ * overrides HAL_UART_RxCpltCallback via the linker's __weak mechanism.
  *
  ******************************************************************************
  */
 
 #include "app.h"
-#include "main.h"            /* BSP defines: LED_Pin, LED_GPIO_Port */
-#include "stm32f1xx_hal.h"   /* HAL_Delay, HAL_GPIO_TogglePin */
-
-/* Private Defines ------------------------------------------------------------*/
-
-#define BLINK_PERIOD_MS  500U   /* 500ms on, 500ms off → 1 Hz */
+#include "app_config.h"
+#include "shell_port.h"
 
 /* Public Functions -----------------------------------------------------------*/
 
 /**
- * @brief  Application initialization.
+ * @brief  Application initialisation.
+ * @note   Called once from main() after HAL init and peripheral config.
  */
 void app_init(void)
 {
-    /*
-     * Ensure LED is off at startup.
-     * GPIO is already configured by MX_GPIO_Init().
-     */
-    // HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET);
+    shell_port_init();
 }
 
 /**
  * @brief  Application main loop iteration.
- *
- * Simple blinker: toggle PC13 every 500ms using blocking delay.
- * For a real application, replace HAL_Delay with a non-blocking
- * timer/scheduler to avoid wasting CPU cycles.
+ * @note   Called repeatedly from main()'s while(1).  Must be NON-BLOCKING
+ *         so the shell and other periodic tasks get CPU time.
  */
 void app_run(void)
 {
-    // HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
-    HAL_Delay(BLINK_PERIOD_MS);
+    shell_port_task();
 }
