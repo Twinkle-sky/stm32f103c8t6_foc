@@ -1,0 +1,3 @@
+[submodule "components/comp-lettershell"]
+	path = components/comp-lettershell
+	url = https://github.com/Twinkle-sky/comp-lettershell.git
