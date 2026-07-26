@@ -11,6 +11,7 @@ add_library(app STATIC)
 target_sources(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell_port.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/as5600_port.c
 )
 
 target_include_directories(app PUBLIC
@@ -18,9 +19,9 @@ target_include_directories(app PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/config
 )
 
-# Link against the STM32CubeMX interface library for HAL/CMSIS headers,
-# and against letter-shell for the serial console.
+# HAL / CMSIS (from firmware), letter-shell console, and custom drivers
 target_link_libraries(app PUBLIC
     stm32cubemx
     lettershell
+    drivers
 )

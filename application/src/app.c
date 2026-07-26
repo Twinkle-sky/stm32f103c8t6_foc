@@ -9,41 +9,47 @@
  *
  *   main.c (CubeMX)          app.c (business logic)
  *   ──────────────           ─────────────────────
- *   main()                   app_init()
- *     MX_USART1_UART_Init()    └─ shell_port_init()   ← UART RX IT armed here
- *     app_init()               └─ (future: FOC init)
- *   while (1)
- *     (LED blink)             app_run()
- *     app_run()                 └─ shell_port_task()  ← drains RX ring buffer
- *
- * All CubeMX-generated files (main.c, stm32f1xx_it.c, usart.c, …) remain
- * UNTOUCHED.  The shell UART adapter lives entirely in shell_port.c and
- * overrides HAL_UART_RxCpltCallback via the linker's __weak mechanism.
+ *   main()
+ *     MX_USART1_UART_Init()
+ *     MX_I2C1_Init()
+ *     app_init()
+ *       ├─ shell_port_init()     ← UART shell
+ *       └─ as5600_port_init()    ← angle sensor
+ *     while (1)
+ *       app_run()
+ *         ├─ shell_port_task()   ← drain RX ring buffer
+ *         └─ (future) FOC loop
  *
  ******************************************************************************
  */
 
 #include "app.h"
 #include "app_config.h"
+#include "i2c.h"            /* hi2c1 */
 #include "shell_port.h"
+#include "as5600_port.h"
 
-/* Public Functions -----------------------------------------------------------*/
+/* -------------------------------------------------------------------------- */
+/*  设备实例                                                                  */
+/* -------------------------------------------------------------------------- */
 
-/**
- * @brief  Application initialisation.
- * @note   Called once from main() after HAL init and peripheral config.
- */
+/* -------------------------------------------------------------------------- */
+/*  公共接口                                                                  */
+/* -------------------------------------------------------------------------- */
+
 void app_init(void)
 {
+    /* ---- 串口 Shell ---- */
     shell_port_init();
+
+    /* ---- AS5600 角度传感器 ---- */
+    AS5600_Read_Angle();
 }
 
-/**
- * @brief  Application main loop iteration.
- * @note   Called repeatedly from main()'s while(1).  Must be NON-BLOCKING
- *         so the shell and other periodic tasks get CPU time.
- */
 void app_run(void)
 {
+    /* ---- Shell 处理 ---- */
     shell_port_task();
 }
+
+
