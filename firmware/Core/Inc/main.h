@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED_Pin GPIO_PIN_13
 #define LED_GPIO_Port GPIOC
+#define DRV8313_EN_Pin GPIO_PIN_7
+#define DRV8313_EN_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 

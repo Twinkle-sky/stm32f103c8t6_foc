@@ -49,7 +49,7 @@ add_subdirectory(application)
 #
 # NOTE: Must use plain signature — CubeMX-generated cmake/stm32cubemx
 # also uses plain target_link_libraries, and CMake forbids mixing styles.
-target_link_libraries(firmware app)
+target_link_libraries(firmware app m)   # m = libm, must follow app (link order)
 
 # ---- Linker extras ------------------------------------------------------
 
@@ -74,4 +74,5 @@ target_link_options(firmware PRIVATE
     -Wl,--undefined=shellCommandhelp           # built-in commands (shell.c.o)
     -Wl,--undefined=shellCommandtest           # test command     (shell_port.c.o)
     -Wl,--undefined=shellCommandas5600_test    # as5600 command   (as5600_port.c.o)
+    -Wl,--undefined=shellCommandfoc_speed      # foc_speed cmd    (foc_openloop.c.o)
 )

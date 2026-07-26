@@ -12,6 +12,7 @@ target_sources(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/shell_port.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/as5600_port.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/foc_openloop.c
 )
 
 target_include_directories(app PUBLIC
